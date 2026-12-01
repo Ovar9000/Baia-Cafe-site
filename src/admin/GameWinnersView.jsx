@@ -180,7 +180,8 @@ export default function GameWinnersView({ password, authHeaders, onUnauthorized 
                 <div style={{ fontWeight: 800, color: '#0F172A', textDecoration: released ? 'line-through' : 'none' }}>{w.name}</div>
                 <div style={{ fontSize: '0.8rem', color: '#475569', overflowWrap: 'anywhere' }}>{w.email}</div>
                 <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '2px' }}>
-                  Finished {formatManilaDateTime(w.finished_at)} · run {runTime(w.run_seconds)}
+                  Finished {formatManilaDateTime(w.finished_at)}
+                  {w.halfway_seconds != null ? ` · halfway ${runTime(w.halfway_seconds)}` : ''} · run {runTime(w.run_seconds)}
                 </div>
               </div>
               <div style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontWeight: 800, fontSize: '0.95rem', color: '#1E293B' }}>{w.claim_code}</div>

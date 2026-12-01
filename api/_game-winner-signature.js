@@ -57,7 +57,9 @@ export function validateWinner(w) {
     iso(w.claimedAt) &&
     Number.isInteger(w.runSeconds) &&
     Array.isArray(w.levelTimes) &&
-    w.levelTimes.every((n) => Number.isInteger(n));
+    w.levelTimes.every((n) => Number.isInteger(n)) &&
+    (w.halfwaySeconds == null || Number.isInteger(w.halfwaySeconds)) &&
+    (w.halfwayAt == null || iso(w.halfwayAt));
   if (!ok) return { error: 'bad_winner' };
   return {
     row: {
@@ -74,6 +76,8 @@ export function validateWinner(w) {
       claim_by: w.claimBy,
       run_seconds: w.runSeconds,
       level_times: w.levelTimes,
+      halfway_seconds: w.halfwaySeconds ?? null,
+      halfway_at: w.halfwayAt ?? null,
       finished_at: w.finishedAt,
       claimed_at: w.claimedAt,
     },

@@ -31,6 +31,10 @@ create table if not exists public.game_winners (
   claim_by timestamptz not null,
   run_seconds int not null,
   level_times int[] not null default '{}',
+  -- The halfway timing mat (end of Day 4 of 8): run time there, and when the game server stamped it.
+  -- Like a marathon split: a finish only counts if the run passed halfway.
+  halfway_seconds int,
+  halfway_at timestamptz,
   finished_at timestamptz not null,
   claimed_at timestamptz not null,
   -- Set by staff on /admin/winners/ when the drink is handed over.
@@ -39,6 +43,10 @@ create table if not exists public.game_winners (
   received_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- For a table made by an earlier copy of this script.
+alter table public.game_winners add column if not exists halfway_seconds int;
+alter table public.game_winners add column if not exists halfway_at timestamptz;
 
 create index if not exists game_winners_finished_at_idx on public.game_winners (finished_at);
 

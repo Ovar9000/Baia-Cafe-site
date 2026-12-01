@@ -26,6 +26,8 @@ const WINNER = {
   code: 'PASKO-7K3M-Q9TD',
   runSeconds: 1500,
   levelTimes: [400, 400, 400],
+  halfwaySeconds: 810,
+  halfwayAt: '2026-12-01T09:48:00.000Z',
   finishedAt: '2026-12-01T10:00:00.000Z',
   claimedAt: '2026-12-01T10:01:00.000Z',
   prize: 'one drink: the BAIA Signature Coffee or any drink priced the same or lower',
@@ -62,6 +64,8 @@ describe('game winner signature', () => {
       claim_by: WINNER.claimBy,
       run_seconds: 1500,
       level_times: [400, 400, 400],
+      halfway_seconds: 810,
+      halfway_at: WINNER.halfwayAt,
       finished_at: WINNER.finishedAt,
       claimed_at: WINNER.claimedAt
     });
@@ -103,11 +107,21 @@ describe('game winner signature', () => {
       { code: 'FREE-COFFEE' },
       { finishedAt: 'yesterday' },
       { levelTimes: [1.5, 2, 3] },
+      { halfwaySeconds: 810.5 },
+      { halfwayAt: 'midway' },
       { firstName: 'x'.repeat(41) }
     ];
     for (const change of bad) {
       assert.equal(verifyGameWinner(signed({ ...WINNER, ...change }), SECRET, NOW).error, 'bad_winner', JSON.stringify(change));
     }
+  });
+
+  it('accepts a winner sent before halfway splits existed (no split fields)', () => {
+    const { halfwaySeconds, halfwayAt, ...older } = WINNER;
+    const res = validateWinner(older);
+    assert.equal(res.error, undefined);
+    assert.equal(res.row.halfway_seconds, null);
+    assert.equal(res.row.halfway_at, null);
   });
 
   it('a released winner keeps its reason and has no place', () => {

@@ -9,7 +9,7 @@ import { setCorsHeaders, isRateLimited, rejectUnlessAdmin, getSupabaseConfig, ge
  * Admin session or password required, like the other admin endpoints.
  */
 const COLUMNS =
-  'id, place, status, released_reason, name, email, claim_code, prize, claim_by, run_seconds, finished_at, claimed_at, redeemed_at, redeemed_note';
+  'id, place, status, released_reason, name, email, claim_code, prize, claim_by, run_seconds, halfway_seconds, halfway_at, finished_at, claimed_at, redeemed_at, redeemed_note';
 
 export default async function handler(req, res) {
   setCorsHeaders(req, res);
