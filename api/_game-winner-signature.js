@@ -8,6 +8,9 @@ import crypto from 'crypto';
  *   sig     hex HMAC-SHA256 of `${t}.${payload}` with GAME_WINNER_SECRET
  * The signature covers the exact payload string, so the body can be parsed by anything on the way.
  * Requests older or newer than 5 minutes are refused, so a captured one can't be replayed later.
+ *
+ * A payload of exactly {"ping":true} is a connection test (the game's admin:testBoard): it proves
+ * the URL and the shared secret match, and the endpoint checks the table, but nothing is written.
  */
 export const MAX_SKEW_MS = 5 * 60 * 1000;
 
@@ -32,6 +35,7 @@ export function verifyGameWinner(body, secret, now = Date.now()) {
   } catch {
     return { error: 'bad_request' };
   }
+  if (w && typeof w === 'object' && w.ping === true && Object.keys(w).length === 1) return { ping: true };
   return validateWinner(w);
 }
 

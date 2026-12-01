@@ -124,6 +124,14 @@ describe('game winner signature', () => {
     assert.equal(res.row.halfway_at, null);
   });
 
+  it('a signed {"ping":true} is a connection test, not a winner; unsigned or padded pings are refused', () => {
+    const ping = '{"ping":true}';
+    assert.deepEqual(verifyGameWinner({ t: NOW, payload: ping, sig: signGameWinner(SECRET, NOW, ping) }, SECRET, NOW), { ping: true });
+    assert.equal(verifyGameWinner({ t: NOW, payload: ping, sig: signGameWinner('other', NOW, ping) }, SECRET, NOW).error, 'bad_signature');
+    const padded = '{"ping":true,"place":1}';
+    assert.equal(verifyGameWinner({ t: NOW, payload: padded, sig: signGameWinner(SECRET, NOW, padded) }, SECRET, NOW).error, 'bad_winner');
+  });
+
   it('a released winner keeps its reason and has no place', () => {
     const res = validateWinner({ ...WINNER, place: null, status: 'released', releasedReason: 'fake run' });
     assert.equal(res.row.status, 'released');
