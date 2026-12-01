@@ -26,6 +26,12 @@ const pill = (bg, fg) => ({
   whiteSpace: 'nowrap'
 });
 
+/** Public announcements use first name and last initial (what winners agreed to in the game). */
+function announceAs(w) {
+  if (w.first_name && w.last_name) return `${w.first_name} ${w.last_name.trim()[0].toUpperCase()}.`;
+  return w.name;
+}
+
 export default function GameWinnersView({ password, authHeaders, onUnauthorized }) {
   const [winners, setWinners] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -179,6 +185,11 @@ export default function GameWinnersView({ password, authHeaders, onUnauthorized 
               <div style={{ flex: '1 1 220px', minWidth: 0 }}>
                 <div style={{ fontWeight: 800, color: '#0F172A', textDecoration: released ? 'line-through' : 'none' }}>{w.name}</div>
                 <div style={{ fontSize: '0.8rem', color: '#475569', overflowWrap: 'anywhere' }}>{w.email}</div>
+                {!released && (w.first_name || w.name) && (
+                  <div style={{ fontSize: '0.75rem', color: '#B45309', fontWeight: 700, marginTop: '2px' }}>
+                    Announce as: {announceAs(w)}
+                  </div>
+                )}
                 <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '2px' }}>
                   Finished {formatManilaDateTime(w.finished_at)}
                   {w.halfway_seconds != null ? ` · halfway ${runTime(w.halfway_seconds)}` : ''} · run {runTime(w.run_seconds)}
