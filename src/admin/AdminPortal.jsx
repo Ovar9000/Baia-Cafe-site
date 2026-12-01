@@ -4,17 +4,20 @@ import {
   Users, 
   Activity, 
   Lock, 
-  AlertCircle
+  AlertCircle,
+  Trophy
 } from 'lucide-react';
 import DailyStandeeView from './DailyStandeeView.jsx';
 import RewardsRosterView from './RewardsRosterView.jsx';
 import CustomerActivityView from './CustomerActivityView.jsx';
+import GameWinnersView from './GameWinnersView.jsx';
 import '../styles/loyalty.css';
 
 function getTabFromPath() {
   if (typeof window === 'undefined') return 'qr';
   const path = window.location.pathname.toLowerCase();
   if (path.includes('/activity')) return 'activity';
+  if (path.includes('/winners')) return 'winners';
   if (path.includes('/rewards')) return 'rewards';
   return 'qr';
 }
@@ -150,7 +153,8 @@ export default function AdminPortal({ initialTab }) {
   const switchTab = (tab) => {
     if (tab === activeTab) return;
     setActiveTab(tab);
-    const targetUrl = tab === 'activity' ? '/admin/activity/' : tab === 'rewards' ? '/admin/rewards/' : '/admin/';
+    const targetUrl =
+      tab === 'activity' ? '/admin/activity/' : tab === 'rewards' ? '/admin/rewards/' : tab === 'winners' ? '/admin/winners/' : '/admin/';
     window.history.pushState(null, '', targetUrl);
   };
 
@@ -261,7 +265,13 @@ export default function AdminPortal({ initialTab }) {
           <div style={{ minWidth: 0 }}>
             <div className="loyalty-logo-title">BAIA CAFÉ</div>
             <div className="loyalty-logo-sub" style={{ fontSize: '0.64rem' }}>
-              {activeTab === 'qr' ? 'BARISTA & ADMIN PORTAL' : activeTab === 'rewards' ? 'BARISTA INSIGHTS & REWARDS' : 'CUSTOMER ACTIVITY DASHBOARD'}
+              {activeTab === 'qr'
+                ? 'BARISTA & ADMIN PORTAL'
+                : activeTab === 'rewards'
+                  ? 'BARISTA INSIGHTS & REWARDS'
+                  : activeTab === 'winners'
+                    ? 'GAME PRIZE WINNERS'
+                    : 'CUSTOMER ACTIVITY DASHBOARD'}
             </div>
           </div>
         </a>
@@ -346,6 +356,30 @@ export default function AdminPortal({ initialTab }) {
             <span>Customer Activity</span>
           </button>
 
+          {/* Tab 4: Game prize winners (BAIA: Brew of Burias) */}
+          <button
+            type="button"
+            onClick={() => switchTab('winners')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '6px 12px',
+              borderRadius: '9999px',
+              fontSize: '0.78rem',
+              fontWeight: activeTab === 'winners' ? 700 : 600,
+              color: activeTab === 'winners' ? '#FFFFFF' : '#64748B',
+              background: activeTab === 'winners' ? '#131314' : '#F1F5F9',
+              border: 'none',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
+            }}
+          >
+            <Trophy size={14} style={{ flexShrink: 0 }} />
+            <span>Game Winners</span>
+          </button>
+
           {isAuthenticated && (
             <button 
               onClick={handleLock}
@@ -383,7 +417,7 @@ export default function AdminPortal({ initialTab }) {
             </div>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 800, textAlign: 'center', marginBottom: '8px', color: '#0F172A' }}>Admin Portal Access</h3>
             <p style={{ fontSize: '0.875rem', color: '#64748B', textAlign: 'center', marginBottom: '24px' }}>
-              Enter the store admin password to access the standee QR code, customer rewards, and activity insights.
+              Enter the store admin password to access the standee QR code, customer rewards, activity insights, and game prize winners.
             </p>
 
             {authError && (
@@ -464,6 +498,14 @@ export default function AdminPortal({ initialTab }) {
                 loading={loadingRewards}
                 setLoading={setLoadingRewards}
                 fetchInsights={fetchRewards}
+              />
+            )}
+
+            {activeTab === 'winners' && (
+              <GameWinnersView
+                password={adminSession || password}
+                authHeaders={authHeaders}
+                onUnauthorized={handleLock}
               />
             )}
 

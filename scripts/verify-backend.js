@@ -212,7 +212,9 @@ async function runHealthCheck() {
     'delete-account.js',
     'admin-manual-stamp.js',
     'admin-rewards.js',
-    'admin-activity.js'
+    'admin-activity.js',
+    'admin-game-winners.js',
+    'game-winner.js'
   ];
   apis.forEach(api => {
     const apiFile = path.join(ROOT_DIR, 'api', api);

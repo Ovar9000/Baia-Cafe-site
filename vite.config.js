@@ -43,7 +43,7 @@ function devApiPlugin() {
           res.writeHead(302, { Location: '/#location' });
           return res.end();
         }
-        const multiPages = ['/claim', '/card', '/admin', '/admin/rewards', '/admin/activity', '/privacy', '/terms', '/floating-cottage', '/3d'];
+        const multiPages = ['/claim', '/card', '/admin', '/admin/rewards', '/admin/activity', '/admin/winners', '/privacy', '/terms', '/floating-cottage', '/3d'];
         if (multiPages.includes(pathname)) {
           req.url = `${pathname}/` + (parsedUrl.search || '') + (parsedUrl.hash || '');
         }
@@ -74,6 +74,10 @@ function devApiPlugin() {
             handlerModule = await import('./api/admin-rewards.js');
           } else if (endpoint === 'admin-activity') {
             handlerModule = await import('./api/admin-activity.js');
+          } else if (endpoint === 'admin-game-winners') {
+            handlerModule = await import('./api/admin-game-winners.js');
+          } else if (endpoint === 'game-winner') {
+            handlerModule = await import('./api/game-winner.js');
           } else if (endpoint === 'delete-account') {
             handlerModule = await import('./api/delete-account.js');
           } else {
@@ -158,6 +162,7 @@ export default defineConfig({
           '**/QrScanner*.js',
           '**/adminRewards*.js',
           '**/adminActivity*.js',
+          '**/adminWinners*.js',
           '**/admin-*.js',
           '**/three*.js',
           '**/GLTFLoader*.js',
@@ -210,6 +215,7 @@ export default defineConfig({
         admin: resolve(__dirname, 'admin/index.html'),
         adminRewards: resolve(__dirname, 'admin/rewards/index.html'),
         adminActivity: resolve(__dirname, 'admin/activity/index.html'),
+        adminWinners: resolve(__dirname, 'admin/winners/index.html'),
         privacy: resolve(__dirname, 'privacy/index.html'),
         terms: resolve(__dirname, 'terms/index.html'),
         floatingCottage: resolve(__dirname, 'floating-cottage/index.html'),
