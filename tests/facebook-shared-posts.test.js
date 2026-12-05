@@ -53,6 +53,8 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf-8');
 
 const SHARE_VIA_SUBATTACHMENTS = {
   id: '640323492494372_122183999999999999',
+  // A real reshare of a guest's post: Graph sets parent_id to their post
+  parent_id: '1723880598832670_1805429914011071',
   message: 'Thank you to our weekend crew for the love! 💙 Fresh brews all day at BAIA.',
   created_time: '2026-09-06T10:00:00+0000',
   permalink_url: 'https://www.facebook.com/thebaiacafe/posts/999',
@@ -234,6 +236,30 @@ describe('buildCommunityEntries — shared/tagged photos reach the wall', () => 
 
   it('returns [] when no image is extractable (nothing to show)', () => {
     assert.deepEqual(buildCommunityEntries(PURE_RESHARE_NO_COMMENTARY), []);
+  });
+
+  it("guests only: BAIA's own photo album never reaches the wall", () => {
+    // Real shape: BAIA's own album carries unshimmed_url (looks like a share)
+    // and a hearts caption, but has no parent_id.
+    const ownAlbum = {
+      ...CAROUSEL_DIRECT_POST,
+      message: 'Meet the Clout Latte. ☁️ 💙',
+      attachments: { data: [{ ...CAROUSEL_DIRECT_POST.attachments.data[0], unshimmed_url: 'https://www.facebook.com/122183033894834483/posts/1' }] },
+      _source: 'posts',
+    };
+    assert.deepEqual(buildCommunityEntries(ownAlbum), []);
+  });
+
+  it("credits the guest from \"Photos from X's post\"", () => {
+    const share = {
+      ...SHARE_VIA_SUBATTACHMENTS,
+      _source: 'posts',
+      from: { name: 'BAIA CAFE' },
+      attachments: { data: [{ ...SHARE_VIA_SUBATTACHMENTS.attachments.data[0], title: "Photos from Sugar At Manny's post" }] },
+    };
+    const entries = buildCommunityEntries(share);
+    assert.equal(entries[0].guest_name, 'Sugar At Manny');
+    assert.equal(entries[0].tagline, 'Shared on Facebook');
   });
 });
 
@@ -583,6 +609,27 @@ describe('classifyDropPost — rules only, built from the post text', async () =
     assert.equal(classifyDropPost(post('Taking a little weather break today. 🌧️ We are closed today.')).badge, '1-Day Advisory');
     assert.equal(classifyDropPost(post('BAIA, now online. 💻 Visit baia.cafe')).badge, 'Website Launch');
     assert.notEqual(classifyDropPost(post('THE BAIA DIGITAL LOYALTY CARD ☕️ Get yours at baia.cafe/card')).badge, 'Website Launch');
+  });
+
+  it('limited-edition drinks and game giveaways are new releases', () => {
+    const clout = classifyDropPost(post('Meet the Clout Latte. ☁️\n\nA limited-edition coffee, available for a little while at BAIA.\n\n#baiacafe'));
+    assert.equal(clout.badge, 'Drink Drop');
+    assert.equal(clout.title, 'Meet the Clout Latte.');
+    const quest = classifyDropPost(post('“All I want for Christmas is…” well, how about a FREE coffee? 👀\n\nWelcome to the BAIA Christmas Quest. The first 5 players to successfully complete the quest will win any of our signature coffees.'));
+    assert.equal(quest.badge, 'Giveaway');
+  });
+
+  it('team statements and menu transitions are not new releases', () => {
+    assert.equal(classifyDropPost(post('As we continue to grow, we will make decisions that we believe are necessary. We have worked hard to keep our team employed and meet our sales targets.')).action, 'skip');
+    assert.equal(classifyDropPost(post('As BAIA continues to grow, some familiar favorites will only be with us for a little while longer.')).action, 'skip');
+  });
+
+  it('weak launch wording needs a food or drink and no promo', () => {
+    const promo = classifyDropPost(post('Limited time promo: 20% off all burgers this weekend!'));
+    assert.notEqual(promo.badge, 'Fresh Drop');
+    assert.equal(promo.badge, 'Live Event');
+    assert.equal(classifyDropPost(post('Meet the team behind the counter this season.')).action, 'skip');
+    assert.equal(classifyDropPost(post('Our seasonal Peppermint Mocha is here for December.')).badge, 'Drink Drop');
   });
 
   it('chatty posts and emoji-only posts are not drops', () => {

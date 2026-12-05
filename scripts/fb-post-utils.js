@@ -24,13 +24,15 @@ export const FB_GRAPH_VERSION = 'v19.0';
 // Requested on BOTH /posts and /tagged. `full_picture` is the critical
 // fallback for share-wrappers; expanded `subattachments{...}` is required
 // for carousels (p1..pn) on v19.0.
+// `parent_id` is set only when BAIA reshared someone else's post: it is what
+// tells a guest's photo apart from BAIA's own (albums carry a link too).
 export const FB_POST_FIELDS =
-  'id,message,story,created_time,permalink_url,from,full_picture,' +
+  'id,parent_id,message,story,created_time,permalink_url,from,full_picture,' +
   'attachments{media_type,type,media{image{src}},subattachments{media{image{src}},type,target{url}},target{url},title,description,unshimmed_url},' +
   'comments.limit(25){message,from,created_time}';
 
 export const FB_WALL_FIELDS =
-  'id,message,story,created_time,permalink_url,from,full_picture,' +
+  'id,parent_id,message,story,created_time,permalink_url,from,full_picture,' +
   'attachments{media_type,type,media{image{src}},subattachments{media{image{src}},type,target{url}},target{url},title,description,unshimmed_url}';
 
 export function buildPostsUrl(pageId, token, limit = 60) {
@@ -175,20 +177,33 @@ export function mergePostEdges(posts, tagged) {
 }
 
 /**
- * Community-wall candidacy: a post qualifies when it has at least one
- * extractable photo AND (is a share/tagged OR guest-context caption OR
- * very short caption). Returns one entry PER IMAGE so carousels fan out
- * to p1..pn cards like the existing static wall.
+ * The BAIA family wall is guests only: a post BAIA reshared from someone
+ * else (it has a `parent_id`) or a post that tags BAIA (/tagged edge).
+ * BAIA's own posts never qualify, whatever their caption says. (An album of
+ * BAIA's own photos looks like a share wrapper, since it carries a link, so
+ * isShareWrapper is not used here.)
+ */
+export function isGuestPost(post) {
+  return Boolean(post?.parent_id) || post?._source === 'tagged';
+}
+
+/** Who posted the photos: the tagger, or the name in "Photos from X's post". */
+export function guestNameFor(post) {
+  if (post?._source === 'tagged') return post?.from?.name || null;
+  const title = String(post?.attachments?.data?.[0]?.title || '');
+  const m = title.match(/^Photos from (.+?)['’]s?\s+post$/i);
+  return m ? m[1].trim() : null;
+}
+
+/**
+ * Community-wall entries for one post: guests only (see isGuestPost), one
+ * entry PER IMAGE so carousels fan out to p1..pn cards.
  */
 export function buildCommunityEntries(post, opts = {}) {
+  if (!isGuestPost(post)) return [];
   const images = extractImageUrls(post);
   if (images.length === 0) return [];
   const message = post?.message || post?.story || '';
-  const isShare = isShareWrapper(post) || post?._source === 'tagged';
-  const hasHeart = /💙|🫶|❤️|✨|🥰|☕/.test(message);
-  const isGuestCtx =
-    hasHeart || isShare || /guest|visitor|thank you|salamat|visit|support|crew|shoutout|bestie/i.test(message);
-  if (!(isShare || isGuestCtx || message.length < 30)) return [];
 
   const date = (() => {
     try {
@@ -205,8 +220,8 @@ export function buildCommunityEntries(post, opts = {}) {
     photo_url: photoUrl,
     // Real post text and author only; never placeholder praise or names.
     caption: message || '',
-    guest_name: post?.from?.name || null,
-    tagline: post?._source === 'tagged' ? 'Tagged on Facebook' : isShare ? 'Shared on Facebook' : 'From our Facebook page',
+    guest_name: guestNameFor(post),
+    tagline: post?._source === 'tagged' ? 'Tagged on Facebook' : 'Shared on Facebook',
     date,
     source: post?._source === 'tagged' ? 'Facebook Tagged Post' : 'Facebook Community Post',
     permalink: post?.permalink_url || `https://www.facebook.com/${post?.id || ''}`,
@@ -260,9 +275,13 @@ const RX = {
   announce: /\b(loyalty (?:card|program)|stamp card)\b/,
   closure: /\b(closed (?:today|for the day|tomorrow)|we(?:'|’)?(?:re| are) closed|weather (?:break|advisory)|temporar(?:y|ily) closed|closure)\b/,
   launch: /\b(now online|new website)\b/,
-  giveaway: /\b(giveaway|contest|guess (?:the|our|what|which)|to win|win a|free .* for the first)\b/,
+  giveaway: /\b(giveaway|contest|guess (?:the|our|what|which)|to win|win a|will win|free .* for the first|first \d+ (?:players|people|customers|guests|finishers)|quest)\b/,
   winner: /\b(congrat(?:s|ulations)|winner|won)\b/,
   isNew: /\b(new|newest|introducing|now available|available now|just dropped|drop|launch(?:ing|ed)?|back on the menu|(?:is|are) back|joining (?:our|the) menu|now serving)\b/,
+  // Weaker launch wording: counts only for a food or drink, and never for a
+  // promo ("limited time promo: 20% off burgers" is an event, not a drop)
+  isNewSoft: /\b(meet the|limited[- ]edition|limited time|available for a little while|seasonal)\b/,
+  promo: /\b(promo|sale|discount)\b|\d+ ?% off/,
   event: /\b(live music|acoustic|gig|grand opening|promo|sale|happening|event|this (?:saturday|sunday|weekend)|holiday special)\b/,
   drink: /\b(latte|coffee|espresso|frapp[eé]|soda|refresher|tea|matcha|drink|brew|bean|einsp[aä]nner|americano|cappuccino|mocha|fizz|beer)\b/,
   food: /\b(burger|wings?|fries|sandwich|wrap|tenders|waffles?|pasta|rice|meal|chicken|longganisa|nachos?|croffles?|snack|bites?|flavou?r)\b/,
@@ -324,9 +343,11 @@ export function classifyDropPost(post) {
       ? base('giveaway', 'event', 'Winner Awarded', 'concluded')
       : base('giveaway', 'event', 'Giveaway');
   }
-  if (RX.isNew.test(lower)) {
+  const count = (rx) => (lower.match(new RegExp(rx.source, 'g')) || []).length;
+  const softNew =
+    RX.isNewSoft.test(lower) && !RX.promo.test(lower) && (count(RX.food) > 0 || count(RX.drink) > 0);
+  if (RX.isNew.test(lower) || softNew) {
     // Food vs drink by keyword count ("chicken tenders … top of any drink" is food).
-    const count = (rx) => (lower.match(new RegExp(rx.source, 'g')) || []).length;
     const food = count(RX.food);
     const drink = count(RX.drink);
     if (food || drink) {

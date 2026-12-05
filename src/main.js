@@ -5,6 +5,7 @@ import { initCartDrawer } from './components/cartDrawer.js';
 import { initNewDrops } from './components/newDrops.js';
 import { initCommunityWall } from './components/communityWall.js';
 import { initOpenStatus } from './components/openStatus.js';
+import { initHeroPoster } from './components/heroPoster.js';
 import { initLiquidGlass } from './components/liquidGlass.js';
 import { initGlassNav } from './components/glassNav.js';
 import { initNavDrawer } from './components/navDrawer.js';
@@ -91,6 +92,7 @@ function initApp() {
   };
 
   safeInit('rootAuth', handleRootAuthCallback);
+  safeInit('heroPoster', initHeroPoster);
   safeInit('openStatus', initOpenStatus);
   safeInit('liquidGlass', initLiquidGlass);
   safeInit('glassNav', initGlassNav);
@@ -113,16 +115,26 @@ function initApp() {
     }, 0);
   });
 
-  // Scroll Header Glassmorphism Effect
+  // Scroll Header Glassmorphism & Deferred Reveal over the Vintage Poster Hero
+  // On the poster frontpage, keep the nav & logo tucked cleanly away while the
+  // opening poster commands the screen, then glide them down as you scroll in.
   const header = document.getElementById('site-header');
-  // Phones: the round menu button waits off-screen while the hero is at
-  // rest, so the hero's buttons have the bottom of the screen to themselves
+  const heroSection = document.getElementById('hero');
+  const isPosterHero = document.documentElement.hasAttribute('data-hero-poster');
   const menuToggle = document.querySelector('.nav-menu-toggle');
   const updateHeader = () => {
+    const revealAt = isPosterHero && heroSection
+      ? Math.max(220, heroSection.offsetHeight * 0.52)
+      : 30;
+    const pastHero = window.scrollY > revealAt;
     header?.classList.toggle('scrolled', window.scrollY > 30);
-    menuToggle?.classList.toggle('is-tucked', window.scrollY < 60);
+    if (isPosterHero) {
+      header?.classList.toggle('is-revealed', pastHero);
+    }
+    menuToggle?.classList.toggle('is-tucked', isPosterHero ? !pastHero : window.scrollY < 60);
   };
   window.addEventListener('scroll', updateHeader, { passive: true });
+  window.addEventListener('resize', updateHeader, { passive: true });
   requestAnimationFrame(updateHeader);
 
   // Phone order bar: hidden over the story, photos and shore; it appears once

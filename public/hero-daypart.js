@@ -27,6 +27,9 @@
   var root = document.documentElement;
   root.setAttribute('data-daypart', part);
 
+  // The poster hero on / loads its own picture (<img fetchpriority="high">)
+  if (root.hasAttribute('data-hero-poster')) return;
+
   var wide = window.matchMedia('(min-aspect-ratio: 1/1)').matches;
   var photoUrl = '/images/hero/' + part + (wide ? '-wide' : '-portrait') + '.webp';
 
