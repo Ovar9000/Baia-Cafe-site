@@ -2,8 +2,8 @@
 
 .new-drops-section {
   position: relative;
-  /* Quiet cream between the navy menu and the navy footer: What's New is a
-     supporting section, so it shouldn't be the loudest colour on the page. */
+  /* Opens the food chapter: What's new and House signatures share one sand
+     sheet, then the navy menu and Visit close the page. */
   background: var(--depth-sand-cream);
   padding: 56px 0 64px 0;
   overflow: hidden;

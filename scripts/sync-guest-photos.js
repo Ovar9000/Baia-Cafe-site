@@ -24,6 +24,7 @@ import {
   buildTaggedUrl,
   dedupeByContentHash,
   extractImageUrls,
+  isGuestPost,
   isShareWrapper,
   markSource,
   mergePostEdges,
@@ -61,6 +62,9 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || proce
 // Curated baseline community guest moments from Laurentte beach
 // No placeholder "guest" entries: every wall item must come from a real
 // Facebook post. When a run finds nothing new, the existing wall is kept.
+
+// Ids of BAIA's own posts seen in this run (filled by queryFacebookForGuestPhotos)
+const ownPostIds = new Set();
 
 async function queryFacebookForGuestPhotos(pageId, token) {
   if (!token) {
@@ -110,6 +114,12 @@ async function queryFacebookForGuestPhotos(pageId, token) {
 
     const candidatePosts = [];
     let tiltIndex = 0;
+
+    // BAIA's own posts (no parent_id, not tagged): their photos are pruned
+    // from the wall table, which used to accept them by caption.
+    for (const post of merged) {
+      if (!isGuestPost(post)) ownPostIds.add(String(post.id));
+    }
 
     for (const post of merged) {
       const message = post.message || post.story || '';
@@ -166,10 +176,10 @@ async function main() {
   }
   const finalItems = dedupeByContentHash(downloaded, (it) => it._hash, new Set()).items;
 
-  // Never wipe the wall: if nothing usable came back, leave Supabase as is.
+  // Never wipe the wall: if nothing usable came back, leave the guest photos
+  // as they are (BAIA's own photos are still pruned: they never belonged).
   if (finalItems.length === 0) {
     console.log('⚠️ [Wall Guard] No usable photos this run; existing wall kept.');
-    return;
   }
 
   await syncWallToSupabase(finalItems);
@@ -204,6 +214,19 @@ async function syncWallToSupabase(wallItems) {
       }
     } catch (bErr) {
       console.warn('⚠️ [Storage Notice]:', bErr.message);
+    }
+
+    // 0. Guests only: remove rows that came from BAIA's own posts. A row id is
+    //    the post id, plus _pN for each photo of a carousel. Only posts seen
+    //    in this run's fetch count, so nothing is removed on a guess.
+    const { data: allIds } = await supabase.from('community_wall').select('id');
+    const ownRows = (allIds || [])
+      .map((r) => String(r.id))
+      .filter((id) => ownPostIds.has(id.replace(/_p\d+$/, '')));
+    if (ownRows.length > 0) {
+      const { error: delErr } = await supabase.from('community_wall').delete().in('id', ownRows);
+      if (delErr) failInCi(`Could not prune BAIA's own posts from the wall: ${delErr.message}`);
+      else console.log(`🧹 [Wall] Removed ${ownRows.length} photo(s) from BAIA's own posts (guests only).`);
     }
 
     // 1. Images: reuse cached WebPs, upload the rest (photo + tile thumb).

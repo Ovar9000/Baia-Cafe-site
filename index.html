@@ -312,8 +312,8 @@ dialog.nav-drawer:not([open]) { display: none; }
           <li><a href="#boards" class="nav-link">Shore</a></li>
           <li><a href="#about" class="nav-link">About</a></li>
           <li><a href="#reviews" class="nav-link">Photos</a></li>
-          <li><a href="#menu" class="nav-link">Menu</a></li>
           <li><a href="#drops" class="nav-link">What's New</a></li>
+          <li><a href="#menu" class="nav-link">Menu</a></li>
           <li><a href="#location" class="nav-link">Visit</a></li>
         </ul>
         <!-- Magnifying lens that glides to the section you're in, or the hovered link
@@ -380,8 +380,8 @@ dialog.nav-drawer:not([open]) { display: none; }
         <a href="#boards" class="nav-drawer-item" data-close-drawer><span class="nav-drawer-idx">02</span><span class="nav-drawer-text">The Shore</span></a>
         <a href="#about" class="nav-drawer-item" data-close-drawer><span class="nav-drawer-idx">03</span><span class="nav-drawer-text">About</span></a>
         <a href="#reviews" class="nav-drawer-item" data-close-drawer><span class="nav-drawer-idx">04</span><span class="nav-drawer-text">Photos</span></a>
-        <a href="#menu" class="nav-drawer-item" data-close-drawer><span class="nav-drawer-idx">05</span><span class="nav-drawer-text">Menu</span></a>
-        <a href="#drops" class="nav-drawer-item" data-close-drawer><span class="nav-drawer-idx">06</span><span class="nav-drawer-text">What's New</span></a>
+        <a href="#drops" class="nav-drawer-item" data-close-drawer><span class="nav-drawer-idx">05</span><span class="nav-drawer-text">What's New</span></a>
+        <a href="#menu" class="nav-drawer-item" data-close-drawer><span class="nav-drawer-idx">06</span><span class="nav-drawer-text">Menu</span></a>
         <a href="#location" class="nav-drawer-item" data-close-drawer><span class="nav-drawer-idx">07</span><span class="nav-drawer-text">Visit &amp; Hours</span></a>
       </nav>
 
@@ -579,12 +579,13 @@ dialog.nav-drawer:not([open]) { display: none; }
 
     </section>
 
-        <!-- 5. THE BAIA FAMILY: guest photo wall (on navy, so the page alternates) -->
+        <!-- 5. THE BAIA FAMILY: guests only, from posts BAIA reshared or was tagged in
+             (scripts/fb-post-utils.js isGuestPost). On navy, so the page alternates -->
     <section class="reviews-section page-section" id="reviews" data-theme="navy-deep" aria-label="BAIA Family Community Photo Wall and Moments">
       <div class="container">
         <div class="reviews-header-block section-head">
           <h2 class="reviews-title section-title">The BAIA family</h2>
-          <p class="reviews-subtitle section-lede">Guests and crew on the beach, from our Facebook page. Tap a photo to read the post.</p>
+          <p class="reviews-subtitle section-lede">Our guests on the beach, from the posts they shared with us. Tap a photo to see it.</p>
         </div>
 
         <!-- Coffee Cup Shaped Community Collage Wrap -->
@@ -593,82 +594,297 @@ dialog.nav-drawer:not([open]) { display: none; }
                Card order = slot order; fresh synced photos are prepended at runtime and the oldest drop off. -->
           <div class="baia-coffee-cup">
             <button type="button" class="mosaic-photo-card" style="--gc: 3; --gr: 3; --mgc: 2; --mgr: 3; --rot: -3deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122181484364834483_p10.webp"
-              data-quote="🫶🏻💙"
+              data-wall-id="640323492494372_122193562580834483_p1"
+              data-photo="/images/community/guest_640323492494372_122193562580834483_p1.webp"
+              data-quote=""
               data-author="Sugar At Manny"
-              data-meta="August 2026 • Shoreline Moments"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122181484364834483"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122193562580834483"
               aria-label="View photo by Sugar At Manny">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181484364834483_p10.webp" /><img src="/images/thumbs/guest_640323492494372_122181484364834483_p10.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122193562580834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122193562580834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card" style="--gc: 4; --gr: 3; --mgc: 3; --mgr: 3; --rot: 2deg; --z: 2;"
-              data-photo="/images/community/guest_640323492494372_122180161724834483_p4.webp"
-              data-quote="We asked the shoreline what deserved a spot in today’s plans"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122180161724834483"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122193562580834483_p3"
+              data-photo="/images/community/guest_640323492494372_122193562580834483_p3.webp"
+              data-quote=""
+              data-author="Sugar At Manny"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122193562580834483"
+              aria-label="View photo by Sugar At Manny">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122180161724834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122180161724834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122193562580834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122193562580834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card" style="--gc: 3; --gr: 4; --mgc: 2; --mgr: 4; --rot: -1.5deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122178528200834483_p1.webp"
-              data-quote="Welcome back, Sir! 💙 Good to see our midday regular again. "
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122178528200834483"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122193562580834483_p4"
+              data-photo="/images/community/guest_640323492494372_122193562580834483_p4.webp"
+              data-quote=""
+              data-author="Sugar At Manny"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122193562580834483"
+              aria-label="View photo by Sugar At Manny">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122178528200834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122178528200834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122193562580834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122193562580834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card" style="--gc: 4; --gr: 4; --mgc: 3; --mgr: 4; --rot: 3deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122179872842834483.webp"
+              data-wall-id="640323492494372_122193173348834483_p1"
+              data-photo="/images/community/guest_640323492494372_122193173348834483_p1.webp"
               data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
+              data-author="Micoy’s Baby Vlog"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122193173348834483"
+              aria-label="View photo by Micoy’s Baby Vlog">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122179872842834483.webp" /><img src="/images/thumbs/guest_640323492494372_122179872842834483.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122193173348834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122193173348834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card" style="--gc: 2; --gr: 3; --mgc: 2; --mgr: 2; --rot: -2.5deg; --z: 2;"
-              data-photo="/images/twilight.webp"
+              data-wall-id="640323492494372_122193082820834483_p1"
+              data-photo="/images/community/guest_640323492494372_122193082820834483_p1.webp"
               data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
+              data-author="Martinaross Vlog"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122193082820834483"
+              aria-label="View photo by Martinaross Vlog">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/twilight.webp" /><img src="/images/thumbs/twilight.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122193082820834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122193082820834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card" style="--gc: 5; --gr: 3; --mgc: 3; --mgr: 2; --rot: 1.5deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122180043290834483_p4.webp"
-              data-quote="Sun’s finally back and so are the iced drinks.   See you by "
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122180043290834483"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122193082820834483_p3"
+              data-photo="/images/community/guest_640323492494372_122193082820834483_p3.webp"
+              data-quote=""
+              data-author="Martinaross Vlog"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122193082820834483"
+              aria-label="View photo by Martinaross Vlog">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122180043290834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122180043290834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122193082820834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122193082820834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card" style="--gc: 2; --gr: 4; --mgc: 1; --mgr: 3; --rot: -1deg; --z: 1;"
+              data-wall-id="640323492494372_122193082820834483_p4"
+              data-photo="/images/community/guest_640323492494372_122193082820834483_p4.webp"
+              data-quote=""
+              data-author="Martinaross Vlog"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122193082820834483"
+              aria-label="View photo by Martinaross Vlog">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122193082820834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122193082820834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 5; --gr: 4; --mgc: 4; --mgr: 3; --rot: -3deg; --z: 2;"
+              data-wall-id="640323492494372_122190478088834483_p1"
+              data-photo="/images/community/guest_640323492494372_122190478088834483_p1.webp"
+              data-quote=""
+              data-author="Just K. Dee-ing Around"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122190478088834483"
+              aria-label="View photo by Just K. Dee-ing Around">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122190478088834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122190478088834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 3; --gr: 2; --mgc: 1; --mgr: 4; --rot: 2deg; --z: 3;"
+              data-wall-id="640323492494372_122190478088834483_p3"
+              data-photo="/images/community/guest_640323492494372_122190478088834483_p3.webp"
+              data-quote=""
+              data-author="Just K. Dee-ing Around"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122190478088834483"
+              aria-label="View photo by Just K. Dee-ing Around">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122190478088834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122190478088834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 4; --gr: 2; --mgc: 4; --mgr: 4; --rot: -1.5deg; --z: 1;"
+              data-wall-id="640323492494372_122190478088834483_p4"
+              data-photo="/images/community/guest_640323492494372_122190478088834483_p4.webp"
+              data-quote=""
+              data-author="Just K. Dee-ing Around"
+              data-meta="Nov 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122190478088834483"
+              aria-label="View photo by Just K. Dee-ing Around">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122190478088834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122190478088834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 3; --gr: 5; --mgc: 1; --mgr: 2; --rot: 3deg; --z: 2;"
+              data-wall-id="640323492494372_122189449826834483_p1"
+              data-photo="/images/community/guest_640323492494372_122189449826834483_p1.webp"
+              data-quote="🥰💙"
+              data-author="Shared on Facebook"
+              data-meta="Oct 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122189449826834483"
+              aria-label="View photo by Shared on Facebook">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122189449826834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122189449826834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 4; --gr: 5; --mgc: 4; --mgr: 2; --rot: -2.5deg; --z: 3;"
+              data-wall-id="640323492494372_122184357302834483_p1"
+              data-photo="/images/community/guest_640323492494372_122184357302834483_p1.webp"
+              data-quote="💙💙💙"
+              data-author="Shared on Facebook"
+              data-meta="Sep 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122184357302834483"
+              aria-label="View photo by Shared on Facebook">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122184357302834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122184357302834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 2; --gr: 2; --mgc: 2; --mgr: 5; --rot: 1.5deg; --z: 1;"
+              data-wall-id="640323492494372_122184357266834483_p1"
+              data-photo="/images/community/guest_640323492494372_122184357266834483_p1.webp"
+              data-quote="💙💙💙"
+              data-author="W EN NA"
+              data-meta="Sep 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122184357266834483"
+              aria-label="View photo by W EN NA">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122184357266834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122184357266834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 5; --gr: 2; --mgc: 3; --mgr: 5; --rot: -1deg; --z: 2;"
+              data-wall-id="640323492494372_122184357266834483_p4"
+              data-photo="/images/community/guest_640323492494372_122184357266834483_p4.webp"
+              data-quote="💙💙💙"
+              data-author="W EN NA"
+              data-meta="Sep 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122184357266834483"
+              aria-label="View photo by W EN NA">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122184357266834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122184357266834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 2; --gr: 5; --mgc: 5; --mgr: 3; --rot: -3deg; --z: 3;"
+              data-wall-id="640323492494372_122184357266834483_p5"
+              data-photo="/images/community/guest_640323492494372_122184357266834483_p5.webp"
+              data-quote="💙💙💙"
+              data-author="W EN NA"
+              data-meta="Sep 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122184357266834483"
+              aria-label="View photo by W EN NA">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122184357266834483_p5.webp" /><img src="/images/thumbs/guest_640323492494372_122184357266834483_p5.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card" style="--gc: 5; --gr: 5; --mgc: 5; --mgr: 4; --rot: 2deg; --z: 1;"
+              data-wall-id="640323492494372_122182671488834483_p1"
+              data-photo="/images/community/guest_640323492494372_122182671488834483_p1.webp"
+              data-quote="🫶🏻🫶🏻🫶🏻"
+              data-author="Nhʚĭɞr Yhiel"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122182671488834483"
+              aria-label="View photo by Nhʚĭɞr Yhiel">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122182671488834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122182671488834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card is-steam-m" style="--gc: 1; --gr: 3; --mgc: 2; --mgr: 1; --rot: -1.5deg; --z: 2;"
+              data-wall-id="640323492494372_122182671488834483_p3"
+              data-photo="/images/community/guest_640323492494372_122182671488834483_p3.webp"
+              data-quote="🫶🏻🫶🏻🫶🏻"
+              data-author="Nhʚĭɞr Yhiel"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122182671488834483"
+              aria-label="View photo by Nhʚĭɞr Yhiel">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122182671488834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122182671488834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card is-steam-m" style="--gc: 6; --gr: 3; --mgc: 3; --mgr: 1; --rot: 3deg; --z: 3;"
+              data-wall-id="640323492494372_122182671488834483_p4"
+              data-photo="/images/community/guest_640323492494372_122182671488834483_p4.webp"
+              data-quote="🫶🏻🫶🏻🫶🏻"
+              data-author="Nhʚĭɞr Yhiel"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122182671488834483"
+              aria-label="View photo by Nhʚĭɞr Yhiel">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122182671488834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122182671488834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 1; --gr: 4; --rot: -2.5deg; --z: 1;"
+              data-wall-id="640323492494372_122181484364834483_p1"
+              data-photo="/images/community/guest_640323492494372_122181484364834483_p1.webp"
+              data-quote="🫶🏻💙"
+              data-author="Sugar At Manny"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122181484364834483"
+              aria-label="View photo by Sugar At Manny">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181484364834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122181484364834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 6; --gr: 4; --rot: 1.5deg; --z: 2;"
+              data-wall-id="640323492494372_122181484364834483_p3"
+              data-photo="/images/community/guest_640323492494372_122181484364834483_p3.webp"
+              data-quote="🫶🏻💙"
+              data-author="Sugar At Manny"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122181484364834483"
+              aria-label="View photo by Sugar At Manny">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181484364834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122181484364834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 3; --gr: 6; --rot: -1deg; --z: 3;"
+              data-wall-id="640323492494372_122181484364834483_p4"
+              data-photo="/images/community/guest_640323492494372_122181484364834483_p4.webp"
+              data-quote="🫶🏻💙"
+              data-author="Sugar At Manny"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122181484364834483"
+              aria-label="View photo by Sugar At Manny">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181484364834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122181484364834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 4; --gr: 6; --rot: -3deg; --z: 1;"
+              data-wall-id="640323492494372_122181484316834483_p1"
+              data-photo="/images/community/guest_640323492494372_122181484316834483_p1.webp"
+              data-quote="🫶🏻🫶🏻🫶🏻"
+              data-author="Jeezel Pantoja"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122181484316834483"
+              aria-label="View photo by Jeezel Pantoja">
+              <div class="mosaic-photo-frame">
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181484316834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122181484316834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+              </div>
+            </button>
+
+            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 1; --gr: 2; --rot: 2deg; --z: 2;"
+              data-wall-id="640323492494372_122181484316834483_p3"
               data-photo="/images/community/guest_640323492494372_122181484316834483_p3.webp"
               data-quote="🫶🏻🫶🏻🫶🏻"
               data-author="Jeezel Pantoja"
-              data-meta="August 2026 • Shoreline Moments"
+              data-meta="Aug 2026 • Shared on Facebook"
               data-permalink="https://www.facebook.com/122183033894834483/posts/122181484316834483"
               aria-label="View photo by Jeezel Pantoja">
               <div class="mosaic-photo-frame">
@@ -676,279 +892,94 @@ dialog.nav-drawer:not([open]) { display: none; }
               </div>
             </button>
 
-            <button type="button" class="mosaic-photo-card" style="--gc: 5; --gr: 4; --mgc: 4; --mgr: 3; --rot: -3deg; --z: 2;"
-              data-photo="/images/community/guest_640323492494372_122178414248834483_p3.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122178414248834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122178414248834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122178414248834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card" style="--gc: 3; --gr: 2; --mgc: 1; --mgr: 4; --rot: 2deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122178445400834483_p3.webp"
-              data-quote="Mukhang sabay-sabay pumasok ang sahod ah. 😆💙  Thank you pu"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122178445400834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122178445400834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122178445400834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card" style="--gc: 4; --gr: 2; --mgc: 4; --mgr: 4; --rot: -1.5deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122177860550834483_p1.webp"
-              data-quote="Coffee lover pa rin ba hanap mo? 🥰☕️   #baiacafe"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/reel/3047868065403727/"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122177860550834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122177860550834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card" style="--gc: 3; --gr: 5; --mgc: 1; --mgr: 2; --rot: 3deg; --z: 2;"
-              data-photo="/images/community/guest_640323492494372_122180043290834483.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122180043290834483.webp" /><img src="/images/thumbs/guest_640323492494372_122180043290834483.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card" style="--gc: 4; --gr: 5; --mgc: 4; --mgr: 2; --rot: -2.5deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122179567820834483_p3.webp"
-              data-quote="𝐈𝐧𝐭𝐫𝐨𝐝𝐮𝐜𝐢𝐧𝐠 𝐨𝐮𝐫 𝐍𝐄𝐖 𝐋𝐨𝐧𝐠𝐠𝐚𝐧𝐢𝐬𝐚 𝐁"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122179567820834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122179567820834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122179567820834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card" style="--gc: 2; --gr: 2; --mgc: 2; --mgr: 5; --rot: 1.5deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122178414248834483_p4.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122178414248834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122178414248834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122178414248834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card" style="--gc: 5; --gr: 2; --mgc: 3; --mgr: 5; --rot: -1deg; --z: 2;"
-              data-photo="/images/crew.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/crew.webp" /><img src="/images/thumbs/crew.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card" style="--gc: 2; --gr: 5; --mgc: 5; --mgr: 3; --rot: -3deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122180804636834483_p4.webp"
-              data-quote="Annyeong, BAIA fam. 👋🇰🇷  Yangnyeom is the newest flavor j"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122180804636834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122180804636834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122180804636834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card" style="--gc: 5; --gr: 5; --mgc: 5; --mgr: 4; --rot: 2deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122181240290834483_p3.webp"
-              data-quote="All your burger favorites are back. 🍔  And yes, Chicken Cae"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122181240290834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181240290834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122181240290834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card is-steam-m" style="--gc: 1; --gr: 3; --mgc: 2; --mgr: 1; --rot: -1.5deg; --z: 2;"
-              data-photo="/images/skimboard.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/skimboard.webp" /><img src="/images/thumbs/skimboard.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card is-steam-m" style="--gc: 6; --gr: 3; --mgc: 3; --mgr: 1; --rot: 3deg; --z: 3;"
-              data-photo="/images/beachandchill.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/beachandchill.webp" /><img src="/images/thumbs/beachandchill.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 1; --gr: 4; --rot: -2.5deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122177731616834483_p4.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122177731616834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122177731616834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122177731616834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 6; --gr: 4; --rot: 1.5deg; --z: 2;"
-              data-photo="/images/community/guest_640323492494372_122179010666834483_p3.webp"
-              data-quote="Question of the day:  Do you eat the fries first… or save th"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122179010666834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122179010666834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122179010666834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 3; --gr: 6; --rot: -1deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122181484364834483.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181484364834483.webp" /><img src="/images/thumbs/guest_640323492494372_122181484364834483.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 4; --gr: 6; --rot: -3deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122178750884834483_p1.webp"
-              data-quote="Today, you emptied the shelves. 💙🙏🏻  Thank you for anothe"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122178750884834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122178750884834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122178750884834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 1; --gr: 2; --rot: 2deg; --z: 2;"
-              data-photo="/images/community/guest_640323492494372_122181240290834483_p4.webp"
-              data-quote="All your burger favorites are back. 🍔  And yes, Chicken Cae"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122181240290834483"
-              aria-label="View photo by BAIA Cafe">
-              <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181240290834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122181240290834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
-              </div>
-            </button>
-
             <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 6; --gr: 2; --rot: -1.5deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122180396396834483_p4.webp"
-              data-quote="It’s not Friday yet…  But your stress doesn’t know what day "
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122180396396834483"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122181484316834483_p4"
+              data-photo="/images/community/guest_640323492494372_122181484316834483_p4.webp"
+              data-quote="🫶🏻🫶🏻🫶🏻"
+              data-author="Jeezel Pantoja"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122181484316834483"
+              aria-label="View photo by Jeezel Pantoja">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122180396396834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122180396396834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181484316834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122181484316834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 2; --gr: 6; --rot: 3deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122177937902834483_p1.webp"
-              data-quote="POV: You before drinking coffee.  Nagagalit na eh.  #baiacaf"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/reel/1636689037875101/"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122181354452834483_p1"
+              data-photo="/images/community/guest_640323492494372_122181354452834483_p1.webp"
+              data-quote="💙💙💙"
+              data-author="Aura Visuals"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122181354452834483"
+              aria-label="View photo by Aura Visuals">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122177937902834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122177937902834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181354452834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122181354452834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 5; --gr: 6; --rot: -2.5deg; --z: 2;"
-              data-photo="/images/community/guest_640323492494372_122181240290834483.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122181354452834483_p3"
+              data-photo="/images/community/guest_640323492494372_122181354452834483_p3.webp"
+              data-quote="💙💙💙"
+              data-author="Aura Visuals"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122181354452834483"
+              aria-label="View photo by Aura Visuals">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181240290834483.webp" /><img src="/images/thumbs/guest_640323492494372_122181240290834483.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181354452834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122181354452834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 7; --gr: 3; --rot: 1.5deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122177654960834483_p1.webp"
-              data-quote="😩🔇  #baiacafe"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/reel/1506677760605715/"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122181354452834483_p4"
+              data-photo="/images/community/guest_640323492494372_122181354452834483_p4.webp"
+              data-quote="💙💙💙"
+              data-author="Aura Visuals"
+              data-meta="Aug 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122181354452834483"
+              aria-label="View photo by Aura Visuals">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122177654960834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122177654960834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122181354452834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122181354452834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card is-mobile-hidden" style="--gc: 7; --gr: 4; --rot: -1deg; --z: 1;"
-              data-photo="/images/community/guest_640323492494372_122180161724834483.webp"
-              data-quote=""
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/thebaiacafe"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122177195174834483_p1"
+              data-photo="/images/community/guest_640323492494372_122177195174834483_p1.webp"
+              data-quote="🥰💙💙"
+              data-author="Vinz Thor  Patropez"
+              data-meta="Jul 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122177195174834483"
+              aria-label="View photo by Vinz Thor  Patropez">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122180161724834483.webp" /><img src="/images/thumbs/guest_640323492494372_122180161724834483.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122177195174834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122177195174834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card is-steam is-mobile-hidden" style="--gc: 3; --gr: 1; --rot: -3deg; --z: 2;"
-              data-photo="/images/community/guest_640323492494372_122178609866834483_p1.webp"
-              data-quote="Only 2 Caesar Chicken Wraps left today!🌯   We’ll have more "
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122178609866834483"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122177195174834483_p3"
+              data-photo="/images/community/guest_640323492494372_122177195174834483_p3.webp"
+              data-quote="🥰💙💙"
+              data-author="Vinz Thor  Patropez"
+              data-meta="Jul 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122177195174834483"
+              aria-label="View photo by Vinz Thor  Patropez">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122178609866834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122178609866834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122177195174834483_p3.webp" /><img src="/images/thumbs/guest_640323492494372_122177195174834483_p3.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
 
             <button type="button" class="mosaic-photo-card is-steam is-mobile-hidden" style="--gc: 5; --gr: 1; --rot: 2deg; --z: 3;"
-              data-photo="/images/community/guest_640323492494372_122178445400834483_p1.webp"
-              data-quote="Mukhang sabay-sabay pumasok ang sahod ah. 😆💙  Thank you pu"
-              data-author="BAIA Cafe"
-              data-meta="From our Facebook page"
-              data-permalink="https://www.facebook.com/122183033894834483/posts/122178445400834483"
-              aria-label="View photo by BAIA Cafe">
+              data-wall-id="640323492494372_122177195174834483_p4"
+              data-photo="/images/community/guest_640323492494372_122177195174834483_p4.webp"
+              data-quote="🥰💙💙"
+              data-author="Vinz Thor  Patropez"
+              data-meta="Jul 2026 • Shared on Facebook"
+              data-permalink="https://www.facebook.com/122183033894834483/posts/122177195174834483"
+              aria-label="View photo by Vinz Thor  Patropez">
               <div class="mosaic-photo-frame">
-                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122178445400834483_p1.webp" /><img src="/images/thumbs/guest_640323492494372_122178445400834483_p1.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
+                <picture><source media="(max-width: 640px)" srcset="/images/community/guest_640323492494372_122177195174834483_p4.webp" /><img src="/images/thumbs/guest_640323492494372_122177195174834483_p4.webp" alt="BAIA Family guest photo" class="mosaic-photo-img" loading="lazy" /></picture>
               </div>
             </button>
           </div>
@@ -959,8 +990,17 @@ dialog.nav-drawer:not([open]) { display: none; }
     </section>
 
 
-  <!-- 6. HOUSE SIGNATURES -->
-  <section class="promo-grid-section page-section" id="promos" data-nav-link="#menu" data-theme="sand-deck" aria-label="House Signatures and Specialties">
+  <!-- 6. WHAT'S NEW: the latest releases and events, synced from Facebook
+       (src/components/newDrops.js). It opens the food chapter: what's new,
+       then the signatures, then the whole menu, all on one sand sheet -->
+    <section class="new-drops-section page-section" id="drops" data-theme="sand" aria-label="What's new at BAIA">
+      <div class="container" id="new-drops-root">
+        <!-- Injected dynamically by src/components/newDrops.js -->
+      </div>
+    </section>
+
+  <!-- 7. HOUSE SIGNATURES: same sand as What's new, so the two read as one chapter -->
+  <section class="promo-grid-section page-section" id="promos" data-nav-link="#menu" data-theme="sand" aria-label="House Signatures and Specialties">
     <div class="container">
       <!-- Illustrated Header with Scattered Brand Doodles -->
       <div class="promo-header-block section-head">
@@ -1027,7 +1067,8 @@ dialog.nav-drawer:not([open]) { display: none; }
     </div>
     </section>
 
-    <!-- 7. THE MENU, with ordering -->
+    <!-- 8. THE MENU, with ordering. Same navy as Visit below, so ordering and
+         finding us read as one closing chapter -->
     <section class="menu-section page-section" id="menu" data-theme="ocean-depth" aria-label="Full BAIA Cafe Menu Explorer">
       <div class="container">
         <div class="menu-header-wrapper section-head">
@@ -1040,14 +1081,6 @@ dialog.nav-drawer:not([open]) { display: none; }
       </div>
     </section>
 
-    <!-- ==========================================================================
-         NEW RELEASES & FACEBOOK DROPS SHOWCASE (Auto-Synced from Facebook)
-         ========================================================================== -->
-    <section class="new-drops-section page-section" id="drops" data-theme="sand" aria-label="What's new at BAIA">
-      <div class="container" id="new-drops-root">
-        <!-- Injected dynamically by src/components/newDrops.js -->
-      </div>
-    </section>
 
   <!-- ==========================================================================
        SEASONAL PROMOS & HOLIDAY EVENTS SECTION (SCAFFOLDED PLACEHOLDER)
