@@ -1,57 +1,134 @@
 /* ==========================================================================
-   BAIA CAFE — Hero: the beach as it looks right now
-   The time-of-day photo and "Coffee by the Bay", nothing else. The words
-   sit top-left, where every photo has open sky (or dark canopy at night).
-   On upright screens the buttons drop to the sand at the bottom, so the
-   scene between stays clear. See plans/brief.md.
+   BAIA CAFE — Print Poster Hero
+   Warm paper on top; the shore photo rising out of it through a halftone
+   screen; a full-width BAIA in navy ink; the iced latte cut out so it stands
+   in front of the letters.
+
+   The photo (.poster-plane--shore) and the cup (.poster-plane--cup) are two
+   copies of one square picture, the cup alone with an alpha cut. Both planes
+   share one geometry below, so they always line up. The geometry is anchored
+   on the cup: --cup-x / --cup-top say where on the stage the cup should be,
+   --plane says how big the picture is, and the CUP_* numbers say where the
+   cup sits inside the picture (measured from the cut-out mask).
+
    The critical copy of these rules is inlined in index.html
    (<style id="critical-hero-css">): run `npm run hero:inline` after editing.
    ========================================================================== */
 
-.hero-section {
+:root {
+  /* The same sand as the Burias section below (main.css --depth-sand-cream):
+     the hero is the top of one continuous sheet */
+  --poster-paper: #F5E9D6;
+  --poster-ink: #16255C;
+  --poster-ink-soft: #3B4A78;
+  --font-poster-serif: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+  --font-poster-type: 'Courier Prime', 'Courier New', Courier, monospace;
+}
+
+/* ==========================================================================
+   DEFERRED NAVIGATION HEADER
+   Hidden on screen 1 so the poster is the whole screen. Slides down once
+   scrolled past the hero (main.js toggles .is-revealed), or at once when a
+   keyboard user tabs into the nav.
+   ========================================================================== */
+html[data-hero-poster] .site-header {
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease;
+}
+
+html[data-hero-poster] .site-header:not(.is-revealed):not(:focus-within) {
+  opacity: 0;
+  transform: translate3d(0, -110%, 0);
+  pointer-events: none;
+}
+
+html[data-hero-poster] .site-header:not(.is-revealed):not(:focus-within) .nav-container,
+html[data-hero-poster] .site-header:not(.is-revealed):not(:focus-within) .lg-glass {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   STAGE
+   ========================================================================== */
+.hero-section.hero-poster {
   position: relative;
-  min-height: calc(100vh - 28px);
-  min-height: calc(100dvh - 28px);
-  padding-top: calc(var(--header-height) + clamp(28px, 7vh, 80px));
-  padding-bottom: clamp(40px, 8vh, 88px);
-  background: var(--deep-navy-dark);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
   width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 540px;
+  max-height: 1120px;
+  background-color: var(--poster-paper);
+  color: var(--poster-ink);
+  overflow: clip;
+  isolation: isolate;
   box-sizing: border-box;
+  view-timeline: --hero-poster block;
 }
 
-.hero-grid {
+.poster-stage {
   position: relative;
-  z-index: 2;
   width: 100%;
+  height: 100%;
+  overflow: clip;
+  container-type: size;
+
+  /* Where the cup sits inside the square picture (fractions of its side) */
+  --cup-cx: 0.3534;
+  --cup-y0: 0.1245;
+  --cup-y1: 0.5458;
+
+  /* Wide screens: the cup a little right of centre, the picture as tall as
+     the stage and more, its left and top edges dissolving into the paper */
+  --cup-x: 50.5cqw;
+  --cup-top: 21cqh;
+  --plane: max(min(118cqh, 84cqw), calc((100cqh - var(--cup-top)) / (1 - var(--cup-y0))));
+
+  /* The wordmark: full width (the SVG is 1000 x 236, letters edge to edge),
+     its middle level with the cup's waist so the lid rises above the caps */
+  --word-w: min(96cqw, 160cqh);
+  --word-mid: calc(var(--cup-top) + (var(--cup-y1) - var(--cup-y0)) * var(--plane) * 0.5);
 }
 
-.hero-content {
-  max-width: 820px;
-  color: var(--white);
-  text-shadow: 0 2px 20px rgba(14, 26, 69, 0.5);
+/* --- The picture: one geometry for both copies --- */
+.poster-plane {
+  position: absolute;
+  left: calc(var(--cup-x) - var(--cup-cx) * var(--plane));
+  top: calc(var(--cup-top) - var(--cup-y0) * var(--plane));
+  width: var(--plane);
+  height: var(--plane);
+  pointer-events: none;
 }
 
-/* The one loud thing on the page */
-.hero-tagline {
+.poster-plane--shore { z-index: 1; }
+.poster-plane--cup { z-index: 3; }
+
+.poster-plane-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A soft contact shadow so the cup reads as standing in front of the ink */
+.poster-plane--cup .poster-plane-img {
+  filter: drop-shadow(0 1.4cqh 1.6cqh rgba(22, 20, 40, 0.22));
+}
+
+/* --- The wordmark: navy halftone ink, printed (multiply) onto paper and photo --- */
+.poster-word {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: var(--word-mid);
+  width: var(--word-w);
   margin: 0;
-  font-family: var(--font-tagline);
-  font-weight: 700;
-  /* Sized by the window's height as well as its width, so short wide
-     windows don't fill the top half with words and squeeze the scene */
-  font-size: clamp(3.4rem, min(10.5vw, 15vh), 8.25rem);
-  /* DynaPuff's round letters and long y tails need a full line each */
-  line-height: 1.02;
-  letter-spacing: 0;
-  color: var(--cream);
-  text-wrap: balance;
+  translate: -50% -50%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  line-height: 0;
 }
 
-/* Screen readers get the tagline as one phrase; the letters are for show */
-.hero-tagline .visually-hidden {
+.poster-word .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -60,14 +137,168 @@
   white-space: nowrap;
 }
 
-/* Words hold together; each letter can move on its own */
-.tl-w {
-  display: inline-block;
+.poster-word-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.poster-word-svg text {
+  font-family: var(--font-poster-serif);
+  font-weight: 900;
+  font-size: 300px;
+  user-select: none;
+}
+
+.poster-word-ink text {
+  fill: url(#ink-screen);
+  /* Bodoni's hairlines would break up in the dot screen: thicken them */
+  stroke: #16255C;
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+
+/* A second, lighter plate printed slightly off register */
+.poster-word-offset {
+  transform: translate(5px, 4px);
+  opacity: 0.55;
+}
+
+.poster-word-offset text {
+  fill: url(#ink-offset);
+}
+
+/* --- The hem: halftone dots in the paper colour, sparse at the top and
+   solid at the bottom edge (images/hero-poster/hem.svg, a 6 x 192 tile drawn
+   in #F5E9D6: keep it in step with --poster-paper) --- */
+.poster-hem {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 192px;
+  pointer-events: none;
+  background: url("/images/hero-poster/hem.svg") left bottom / 6px 192px repeat-x;
+}
+
+/* --- Paper tooth over the poster, fading out before the hem so the page
+   below (plain sand) meets plain sand --- */
+.poster-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 92%);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.47 0 0 0 0 0.36 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* --- Rails: a typewritten label pair up top, one action at the bottom --- */
+.poster-rail {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  translate: -50% 0;
+  width: min(1440px, 100%);
+  box-sizing: border-box;
+  padding-inline: clamp(20px, 3.6vw, 56px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.poster-rail--top {
+  top: max(clamp(20px, 4cqh, 44px), calc(env(safe-area-inset-top) + 14px));
+}
+
+.poster-rail--bottom {
+  bottom: max(clamp(22px, 4.6cqh, 48px), calc(env(safe-area-inset-bottom) + 16px));
+  justify-content: flex-start;
+  align-items: center;
+  gap: clamp(18px, 2vw, 28px);
+}
+
+.poster-label {
+  margin: 0;
+  font-family: var(--font-poster-type);
+  font-weight: 400;
+  font-size: clamp(0.82rem, 0.76rem + 0.25vw, 1rem);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--poster-ink);
   white-space: nowrap;
 }
 
-.tl-l {
-  display: inline-block;
+.poster-label--end {
+  text-align: right;
+  color: var(--poster-ink-soft);
+}
+
+.hero-cta-primary.poster-cta {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 50px;
+  padding: 13px 30px;
+  border-radius: var(--radius-pill);
+  background: var(--poster-ink);
+  color: var(--poster-paper);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(10, 14, 34, 0.22);
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-cta-primary.poster-cta:active {
+  transform: scale(0.97);
+}
+
+.hero-cta-primary.poster-cta:focus-visible,
+.poster-link:focus-visible {
+  outline: 3px solid var(--poster-ink);
+  outline-offset: 4px;
+}
+
+.poster-link {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 48px;
+  font-family: var(--font-poster-type);
+  font-size: clamp(0.9rem, 0.84rem + 0.2vw, 1.02rem);
+  letter-spacing: 0.02em;
+  color: var(--poster-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) {
+  .hero-cta-primary.poster-cta:hover {
+    background: var(--royal-blue);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(10, 14, 34, 0.3);
+  }
+
+  .poster-link:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* Shared with the footer Visit card */
@@ -82,272 +313,180 @@
 [data-open-state="closing-soon"] .hero-status-dot { background: #F5A623; box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.25); }
 [data-open-state="closed"] .hero-status-dot { background: #F87171; }
 
-.hero-cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: clamp(22px, 3.2vh, 32px);
-  text-shadow: none;
-}
-
-.hero-cta-primary,
-.hero-cta-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 48px;
-  padding: 12px 24px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 1rem;
-  text-decoration: none;
-  transition: transform 0.15s ease, background-color 0.2s ease;
-}
-
-.hero-cta-primary {
-  background: var(--action);
-  color: var(--on-action);
-}
-
-.hero-cta-secondary {
-  background: rgba(14, 26, 69, 0.45);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: var(--white);
-}
-
-.hero-cta-primary:active,
-.hero-cta-secondary:active {
-  transform: scale(0.97);
-}
-
-.hero-cta-primary:focus-visible,
-.hero-cta-secondary:focus-visible {
-  outline: 3px solid var(--cream);
-  outline-offset: 3px;
-}
-
-@media (hover: hover) {
-  .hero-cta-primary:hover { background: var(--action-hover); }
-  .hero-cta-secondary:hover { background: rgba(14, 26, 69, 0.65); }
-}
-
 /* ==========================================================================
-   TIME OF DAY
-   public/hero-daypart.js sets <html data-daypart> from Manila time before the
-   page paints; only the matching photo is ever downloaded. Without the script
-   the daytime photo shows.
+   UPRIGHT SCREENS (phones, portrait tablets)
+   The picture runs wider than the screen and is cropped on the right, so the
+   shore fills the bottom edge to edge like a printed poster.
    ========================================================================== */
-:root,
-[data-daypart="day"] {
-  --hero-photo-portrait: url("/images/hero/day-portrait.webp");
-  --hero-photo-wide: url("/images/hero/day-wide.webp");
-  /* Focal points: what has to stay in frame whatever the screen shape */
-  --hero-focus-portrait: 20% center;   /* the outrigger boat */
-  --hero-focus-wide: 35% 70%;
-}
-
-[data-daypart="sunrise"] {
-  --hero-photo-portrait: url("/images/hero/sunrise-portrait.webp");
-  --hero-photo-wide: url("/images/hero/sunrise-wide.webp");
-  --hero-focus-portrait: 55% center;   /* the sun and its reflection */
-  --hero-focus-wide: 55% 30%;
-}
-
-[data-daypart="sunset"] {
-  --hero-photo-portrait: url("/images/hero/sunset-portrait.webp");
-  --hero-photo-wide: url("/images/hero/sunset-wide.webp");
-  --hero-focus-portrait: 50% center;   /* the four silhouettes on the flats */
-  --hero-focus-wide: 45% 85%;
-}
-
-[data-daypart="night"] {
-  --hero-photo-portrait: url("/images/hero/night-portrait.webp");
-  --hero-photo-wide: url("/images/hero/night-wide.webp");
-  --hero-focus-portrait: 60% center;   /* the lanterns and the tables under them */
-  --hero-focus-wide: 60% 90%;
-}
-
-.hero-photo {
-  position: absolute;
-  inset: 0;
-  background: var(--deep-navy-dark) var(--hero-photo-portrait) var(--hero-focus-portrait) / cover no-repeat;
-}
-
-
-/* Landscape screens get the wide crops, portrait ones (phones, upright
-   tablets) the tall ones; hero-daypart.js preloads by the same test */
-@media (min-aspect-ratio: 1/1) {
-  .hero-photo {
-    background-image: var(--hero-photo-wide);
-    background-position: var(--hero-focus-wide);
-  }
-}
-
-
-/* Shade behind the words (top-left); the rest of the photo keeps its colour */
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(14, 26, 69, 0.62) 0%, rgba(14, 26, 69, 0.3) 32%, rgba(14, 26, 69, 0) 55%),
-    linear-gradient(90deg, rgba(14, 26, 69, 0.4) 0%, rgba(14, 26, 69, 0) 50%);
-}
-
-/* Upright screens (phones): the shade only needs to cover the sky */
 @media (max-aspect-ratio: 1/1) {
-  .hero-scrim {
-    background:
-      linear-gradient(180deg, rgba(14, 26, 69, 0.7) 0%, rgba(14, 26, 69, 0.38) 34%, rgba(14, 26, 69, 0) 56%),
-      linear-gradient(0deg, rgba(14, 26, 69, 0.55) 0%, rgba(14, 26, 69, 0) 22%);
+  /* Here the cup is wider than the gap in the word, so the word sits higher
+     and the lid only overlaps the lower third of the letters: BAIA stays
+     readable, the cup still stands in front of it */
+  .poster-stage {
+    --cup-x: 50cqw;
+    --cup-top: 31cqh;
+    --plane: max(150cqw, calc((100cqh - var(--cup-top)) / (1 - var(--cup-y0))));
+    /* The gap for the cup closes up (pairs slide in 63.5 units each), so the
+       box grows by 1000/873 to keep the letters 94cqw edge to edge */
+    --word-w: calc(94cqw * 1000 / 873);
+    --word-mid: calc(var(--cup-top) - var(--word-w) * 0.236 * 0.1);
   }
 
-  /* Tagline up in the sky, buttons down on the sand; the scene between them
-     stays clear. The menu button stays away until the page scrolls
-     (main.js), so the buttons can sit low on the sand. */
-  .hero-section {
-    padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 14px));
-  }
+  .pw-pair--l { transform: translateX(63.5px); }
+  .pw-pair--r { transform: translateX(-63.5px); }
 
-  .hero-grid {
-    flex: 1 1 auto;
-    display: flex;
-  }
-
-  .hero-content {
-    flex: 1 1 auto;
-    display: flex;
+  .poster-rail--top {
     flex-direction: column;
-    max-width: none;
+    gap: 2px;
   }
 
-  .hero-cta-row {
-    margin-top: auto;
-  }
-}
-
-@media (max-width: 640px) {
-  .hero-tagline {
-    font-size: clamp(3.2rem, 15.5vw, 4.6rem);
+  .poster-label--end {
+    text-align: left;
   }
 
-  .hero-cta-row > * {
-    flex: 1 1 0;
-    padding-inline: 16px;
-  }
-}
-
-/* Landscape phones: less height, so a smaller tagline */
-@media (max-height: 500px) and (orientation: landscape) {
-  .hero-tagline {
-    font-size: clamp(2.6rem, 9vh + 2vw, 4rem);
+  /* One wide ink pill on the hem; the second link folds away */
+  .poster-rail--bottom {
+    justify-content: center;
   }
 
-  .hero-cta-row {
-    margin-top: 14px;
+  .poster-rail--bottom .poster-cta {
+    min-width: min(100%, 280px);
+  }
+
+  .poster-link {
+    display: none;
   }
 }
 
 /* ==========================================================================
-   MOTION: one sequence as the page opens, then a slow ambient life.
-   1. the photo settles, then drifts slowly like a camera on the sand
-   2. the tagline's letters float up out of the water, one after another,
-      then keep bobbing in a slow wave
-   3. the buttons arrive last
-   4. at night, fireflies glow around the lantern tree
-   5. scrolling away lifts the words off the photo
-   Nothing moves for anyone who asks for reduced motion.
+   MOTION
+   Entrance: the photo develops upward out of the paper like a print, the
+   letters print in one by one, the cup appears on its own copy, the rails
+   settle. Idle: a very slow push-in on the photo and cup (together, so they
+   never part), and the off-register plate wanders a few units, like ink on
+   a press. Scroll: the word lifts faster than the picture and slides behind
+   the cup. Phones: a small tilt parallax (heroPoster.js). No pointer
+   tracking. All opt-in, so the still poster is always complete, and the
+   idle loops pause once the hero is off screen (.is-offscreen).
    ========================================================================== */
-.hero-glints {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: none;
-  pointer-events: none;
-}
-
-.hero-glints i {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--s, 4px);
-  height: var(--s, 4px);
-  border-radius: 50%;
-  background: #FFE9A8;
-  box-shadow: 0 0 10px 3px rgba(255, 210, 110, 0.55);
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .hero-photo {
+  /* Shared by both copies of the picture: same origin (the cup's base),
+     same timing, so the cup stays locked onto itself */
+  .poster-plane-img {
+    transform-origin: 35.3% 54%;
+  }
+
+  .poster-plane--shore .poster-plane-img {
+    -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 62%);
+    mask-image: linear-gradient(to top, #000 40%, transparent 62%);
+    -webkit-mask-size: 100% 300%;
+    mask-size: 100% 300%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
     animation:
-      heroPhotoSettle 1.6s cubic-bezier(0.16, 1, 0.3, 1) both,
-      heroDrift 28s ease-in-out 1.6s infinite alternate;
+      posterDevelop 1.7s cubic-bezier(0.33, 1, 0.68, 1) both,
+      posterBreathe 24s ease-in-out 1.8s infinite alternate;
   }
 
-  .tl-l {
+  .poster-plane--cup .poster-plane-img {
     animation:
-      tlRise 0.95s cubic-bezier(0.3, 1.45, 0.5, 1) calc(150ms + var(--i) * 45ms) both,
-      tlBob 3.6s ease-in-out calc(1.5s + var(--i) * 110ms) infinite alternate;
+      posterCupIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both,
+      posterBreathe 24s ease-in-out 1.8s infinite alternate;
   }
 
-  .hero-cta-row {
-    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both;
+  .poster-word-ink .pw-l {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: posterLetterIn 0.9s cubic-bezier(0.2, 1, 0.3, 1) calc(0.15s + var(--i) * 0.08s) both;
   }
 
-  [data-daypart="night"] .hero-glints {
-    display: block;
+  .poster-word-offset {
+    animation:
+      posterOffsetIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both,
+      posterRegister 17s ease-in-out 1.7s infinite alternate;
   }
 
-  .hero-glints i {
-    animation: glint var(--d, 6s) ease-in-out var(--dl, 0s) infinite;
+  .poster-rail--top {
+    animation: posterRailIn 0.8s ease 0.8s both;
   }
 
-  @supports (animation-timeline: scroll()) {
-    .hero-content {
-      animation: heroLift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 80vh;
+  .poster-rail--bottom {
+    animation: posterRailUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.95s both;
+  }
+
+  .hero-poster.is-offscreen .poster-plane-img,
+  .hero-poster.is-offscreen .poster-word-offset {
+    animation-play-state: paused;
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .poster-word {
+      animation: posterWordLift linear both;
+      animation-timeline: --hero-poster;
+      animation-range: exit-crossing 0% exit 100%;
+    }
+
+    .poster-plane {
+      animation: posterPlaneLift linear both;
+      animation-timeline: --hero-poster;
+      animation-range: exit-crossing 0% exit 100%;
     }
   }
 }
 
-@keyframes heroPhotoSettle {
-  from { transform: scale(1.08); opacity: 0.5; }
-  to { transform: scale(1); opacity: 1; }
+/* The mask is three times the picture's height: transparent on top, a soft
+   band, solid below. Sliding it from its top third to its bottom third
+   reveals the photo from the bottom edge up. */
+@keyframes posterDevelop {
+  from { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  to { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
 }
 
-@keyframes heroDrift {
-  from { transform: scale(1); }
-  to { transform: scale(1.07) translate(-1.2%, -0.8%); }
+@keyframes posterBreathe {
+  from { scale: 1; }
+  to { scale: 1.022; }
 }
 
-@keyframes tlRise {
-  0% { opacity: 0; transform: translateY(0.5em) rotate(8deg) scale(0.85); filter: blur(6px); }
-  55% { opacity: 1; filter: blur(0); }
-  100% { opacity: 1; transform: none; filter: none; }
-}
-
-@keyframes tlBob {
-  from { transform: translateY(0); }
-  to { transform: translateY(-0.05em); }
-}
-
-@keyframes heroFadeUp {
-  from { opacity: 0; transform: translateY(14px); }
+@keyframes posterLetterIn {
+  from { opacity: 0; transform: translate(0, 18%) scale(0.96, 0.9); }
   to { opacity: 1; transform: none; }
 }
 
-@keyframes glint {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
-  40% { opacity: 0.95; transform: translate(calc(var(--dx) * 0.4), -10px) scale(1); }
-  70% { opacity: 0.6; }
-  100% { opacity: 0; transform: translate(var(--dx), -28px) scale(0.7); }
+@keyframes posterOffsetIn {
+  from { opacity: 0; transform: translate(0, 0); }
+  to { opacity: 0.55; transform: translate(5px, 4px); }
 }
 
-@keyframes heroLift {
-  to { transform: translateY(-14vh); opacity: 0; }
+/* Starts where posterOffsetIn ends, so the hand-over is seamless */
+@keyframes posterRegister {
+  0% { transform: translate(5px, 4px); }
+  35% { transform: translate(2.5px, 6px); }
+  70% { transform: translate(6.5px, 5px); }
+  100% { transform: translate(4px, 1.5px); }
+}
+
+/* Opacity only: the cup must land exactly on its own copy in the photo */
+@keyframes posterCupIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes posterRailIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes posterRailUp {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes posterWordLift {
+  to { transform: translate3d(0, -22cqh, 0); }
+}
+
+@keyframes posterPlaneLift {
+  to { transform: translate3d(0, -8cqh, 0); }
 }
