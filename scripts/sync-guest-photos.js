@@ -19,13 +19,13 @@ import { THUMB_SIDE, fetchImage, isCachedWebp, safeName, storageName, toWebp, up
 import { failInCi, requireCiSecrets } from './ci-guard.js';
 import { fetchWithRetry } from './fetch-retry.js';
 import {
+  FB_GRAPH_VERSION,
   buildCommunityEntries,
+  guestNameFor,
   buildPostsUrl,
   buildTaggedUrl,
   dedupeByContentHash,
   extractImageUrls,
-  isGuestPost,
-  isShareWrapper,
   markSource,
   mergePostEdges,
   isWallNoticePost,
@@ -63,8 +63,9 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || proce
 // No placeholder "guest" entries: every wall item must come from a real
 // Facebook post. When a run finds nothing new, the existing wall is kept.
 
-// Ids of BAIA's own posts seen in this run (filled by queryFacebookForGuestPhotos)
-const ownPostIds = new Set();
+// Filled by queryFacebookForGuestPhotos: the token that worked and BAIA's
+// numeric page id, for tidyWallRows (the page id in the env may be a name)
+const fbSession = { token: null, pageNumericId: null };
 
 async function queryFacebookForGuestPhotos(pageId, token) {
   if (!token) {
@@ -115,11 +116,10 @@ async function queryFacebookForGuestPhotos(pageId, token) {
     const candidatePosts = [];
     let tiltIndex = 0;
 
-    // BAIA's own posts (no parent_id, not tagged): their photos are pruned
-    // from the wall table, which used to accept them by caption.
-    for (const post of merged) {
-      if (!isGuestPost(post)) ownPostIds.add(String(post.id));
-    }
+    // /posts ids are "<page id>_<post id>": remember the page id for the prune
+    const ownSample = (data.data || []).find((p) => typeof p?.id === 'string' && p.id.includes('_'));
+    fbSession.token = effectiveToken;
+    fbSession.pageNumericId = ownSample ? ownSample.id.split('_')[0] : null;
 
     for (const post of merged) {
       const message = post.message || post.story || '';
@@ -176,13 +176,99 @@ async function main() {
   }
   const finalItems = dedupeByContentHash(downloaded, (it) => it._hash, new Set()).items;
 
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    console.log('ℹ️ [Supabase] No credentials: nothing to store (local dry run).');
+    return;
+  }
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+  });
+
+  // Guests only, on every run: BAIA's own photos never belonged on the wall
+  await tidyWallRows(supabase);
+
   // Never wipe the wall: if nothing usable came back, leave the guest photos
-  // as they are (BAIA's own photos are still pruned: they never belonged).
+  // as they are and touch nothing else
   if (finalItems.length === 0) {
     console.log('⚠️ [Wall Guard] No usable photos this run; existing wall kept.');
+    return;
   }
 
-  await syncWallToSupabase(finalItems);
+  await syncWallToSupabase(supabase, finalItems);
+}
+
+/**
+ * Checks every wall row against Facebook, not only the posts fetched this
+ * run (the site shows the newest rows, so older ones move up when newer ones
+ * go). A row id is the post id, plus _pN per carousel photo. Posts on BAIA's
+ * page ("<page id>_…") are looked up: no parent_id means BAIA posted it
+ * itself (`own`); a reshare has one, and its guest's name comes from the
+ * album title (`names`, row id -> name or null). Other ids came from
+ * /tagged, so a guest posted them. A post that cannot be looked up is left
+ * alone: nothing is removed on a guess.
+ */
+export async function reviewWallRows(rowIds, { token, pageNumericId, fetchJson }) {
+  const own = [];
+  const names = new Map();
+  if (!token || !pageNumericId) return { own, names };
+  const byPost = new Map();
+  for (const raw of rowIds) {
+    const id = String(raw);
+    const postId = id.replace(/_p\d+$/, '');
+    if (!postId.startsWith(`${pageNumericId}_`)) continue;
+    if (!byPost.has(postId)) byPost.set(postId, []);
+    byPost.get(postId).push(id);
+  }
+
+  // One request per post (Graph refuses the batched ?ids= form since v26)
+  for (const [postId, rows] of byPost) {
+    const post = await fetchJson(
+      `https://graph.facebook.com/${FB_GRAPH_VERSION}/${encodeURIComponent(postId)}` +
+      `?fields=id,parent_id,attachments{title}&access_token=${encodeURIComponent(token)}`
+    );
+    if (!post || post.error || !post.id) continue;
+    if (!post.parent_id) {
+      own.push(...rows);
+    } else {
+      const name = guestNameFor(post);
+      for (const id of rows) names.set(id, name);
+    }
+  }
+  return { own, names };
+}
+
+/** Guests only: drop rows from BAIA's own posts, credit reshares to the guest. */
+async function tidyWallRows(supabase) {
+  const { data, error } = await supabase.from('community_wall').select('id,guest_name');
+  if (error) {
+    failInCi(`Could not read the wall to check it: ${error.message}`);
+    return;
+  }
+  const { own, names } = await reviewWallRows((data || []).map((r) => r.id), {
+    ...fbSession,
+    fetchJson: async (url) => {
+      try {
+        return await (await fetchWithRetry(url)).json();
+      } catch {
+        return null;
+      }
+    },
+  });
+
+  if (own.length > 0) {
+    const { error: delErr } = await supabase.from('community_wall').delete().in('id', own);
+    if (delErr) failInCi(`Could not prune BAIA's own posts from the wall: ${delErr.message}`);
+    else console.log(`🧹 [Wall] Removed ${own.length} photo(s) from BAIA's own posts (guests only).`);
+  }
+
+  // Older rows were saved with the resharer's name (BAIA's), not the guest's
+  const renames = (data || []).filter((r) => names.has(String(r.id)) && (r.guest_name || null) !== names.get(String(r.id)));
+  for (const r of renames) {
+    const { error: upErr } = await supabase
+      .from('community_wall').update({ guest_name: names.get(String(r.id)) }).eq('id', r.id);
+    if (upErr) failInCi(`Could not fix a guest name on the wall: ${upErr.message}`);
+  }
+  if (renames.length > 0) console.log(`🏷️ [Wall] Credited ${renames.length} photo(s) to the guest who posted them.`);
 }
 
 /** Upload a photo as `${name}.webp` plus a small `thumb_${name}.webp` tile. */
@@ -194,18 +280,11 @@ async function storeWallImage(supabase, name, buffer) {
 
 /**
  * Mirror wall items to Supabase (`community_wall` table + `community-cache`
- * bucket). Gracefully skips when credentials are absent (local runs).
+ * bucket). main() checks the credentials and skips runs with nothing new.
  */
-async function syncWallToSupabase(wallItems) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    console.log('ℹ️ [Supabase] No credentials: nothing to store (local dry run).');
-    return;
-  }
+async function syncWallToSupabase(supabase, wallItems) {
   try {
     console.log(`📡 [Supabase] Syncing ${wallItems.length} wall photo(s) to public.community_wall...`);
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false },
-    });
 
     try {
       const { data: buckets } = await supabase.storage.listBuckets();
@@ -214,19 +293,6 @@ async function syncWallToSupabase(wallItems) {
       }
     } catch (bErr) {
       console.warn('⚠️ [Storage Notice]:', bErr.message);
-    }
-
-    // 0. Guests only: remove rows that came from BAIA's own posts. A row id is
-    //    the post id, plus _pN for each photo of a carousel. Only posts seen
-    //    in this run's fetch count, so nothing is removed on a guess.
-    const { data: allIds } = await supabase.from('community_wall').select('id');
-    const ownRows = (allIds || [])
-      .map((r) => String(r.id))
-      .filter((id) => ownPostIds.has(id.replace(/_p\d+$/, '')));
-    if (ownRows.length > 0) {
-      const { error: delErr } = await supabase.from('community_wall').delete().in('id', ownRows);
-      if (delErr) failInCi(`Could not prune BAIA's own posts from the wall: ${delErr.message}`);
-      else console.log(`🧹 [Wall] Removed ${ownRows.length} photo(s) from BAIA's own posts (guests only).`);
     }
 
     // 1. Images: reuse cached WebPs, upload the rest (photo + tile thumb).

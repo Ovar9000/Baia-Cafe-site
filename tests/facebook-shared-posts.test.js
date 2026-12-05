@@ -624,6 +624,14 @@ describe('classifyDropPost — rules only, built from the post text', async () =
     assert.equal(classifyDropPost(post('As BAIA continues to grow, some familiar favorites will only be with us for a little while longer.')).action, 'skip');
   });
 
+  it('weak launch wording needs a food or drink and no promo', () => {
+    const promo = classifyDropPost(post('Limited time promo: 20% off all burgers this weekend!'));
+    assert.notEqual(promo.badge, 'Fresh Drop');
+    assert.equal(promo.badge, 'Live Event');
+    assert.equal(classifyDropPost(post('Meet the team behind the counter this season.')).action, 'skip');
+    assert.equal(classifyDropPost(post('Our seasonal Peppermint Mocha is here for December.')).badge, 'Drink Drop');
+  });
+
   it('chatty posts and emoji-only posts are not drops', () => {
     assert.equal(classifyDropPost(post('Monday calls for a good burger. 🍔')).action, 'skip');
     assert.equal(classifyDropPost(post('💙💙💙')).action, 'skip');

@@ -277,7 +277,11 @@ const RX = {
   launch: /\b(now online|new website)\b/,
   giveaway: /\b(giveaway|contest|guess (?:the|our|what|which)|to win|win a|will win|free .* for the first|first \d+ (?:players|people|customers|guests|finishers)|quest)\b/,
   winner: /\b(congrat(?:s|ulations)|winner|won)\b/,
-  isNew: /\b(new|newest|introducing|meet the|limited[- ]edition|limited time|available for a little while|seasonal|now available|available now|just dropped|drop|launch(?:ing|ed)?|back on the menu|(?:is|are) back|joining (?:our|the) menu|now serving)\b/,
+  isNew: /\b(new|newest|introducing|now available|available now|just dropped|drop|launch(?:ing|ed)?|back on the menu|(?:is|are) back|joining (?:our|the) menu|now serving)\b/,
+  // Weaker launch wording: counts only for a food or drink, and never for a
+  // promo ("limited time promo: 20% off burgers" is an event, not a drop)
+  isNewSoft: /\b(meet the|limited[- ]edition|limited time|available for a little while|seasonal)\b/,
+  promo: /\b(promo|sale|discount)\b|\d+ ?% off/,
   event: /\b(live music|acoustic|gig|grand opening|promo|sale|happening|event|this (?:saturday|sunday|weekend)|holiday special)\b/,
   drink: /\b(latte|coffee|espresso|frapp[eé]|soda|refresher|tea|matcha|drink|brew|bean|einsp[aä]nner|americano|cappuccino|mocha|fizz|beer)\b/,
   food: /\b(burger|wings?|fries|sandwich|wrap|tenders|waffles?|pasta|rice|meal|chicken|longganisa|nachos?|croffles?|snack|bites?|flavou?r)\b/,
@@ -339,9 +343,11 @@ export function classifyDropPost(post) {
       ? base('giveaway', 'event', 'Winner Awarded', 'concluded')
       : base('giveaway', 'event', 'Giveaway');
   }
-  if (RX.isNew.test(lower)) {
+  const count = (rx) => (lower.match(new RegExp(rx.source, 'g')) || []).length;
+  const softNew =
+    RX.isNewSoft.test(lower) && !RX.promo.test(lower) && (count(RX.food) > 0 || count(RX.drink) > 0);
+  if (RX.isNew.test(lower) || softNew) {
     // Food vs drink by keyword count ("chicken tenders … top of any drink" is food).
-    const count = (rx) => (lower.match(new RegExp(rx.source, 'g')) || []).length;
     const food = count(RX.food);
     const drink = count(RX.drink);
     if (food || drink) {

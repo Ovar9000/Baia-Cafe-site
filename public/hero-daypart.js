@@ -27,7 +27,7 @@
   var root = document.documentElement;
   root.setAttribute('data-daypart', part);
 
-  // The vintage poster hero on / preloads its own coffee assets via <img> fetchpriority="high"
+  // The poster hero on / loads its own picture (<img fetchpriority="high">)
   if (root.hasAttribute('data-hero-poster')) return;
 
   var wide = window.matchMedia('(min-aspect-ratio: 1/1)').matches;

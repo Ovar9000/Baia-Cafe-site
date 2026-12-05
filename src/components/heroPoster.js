@@ -36,18 +36,28 @@ export function initHeroPoster() {
     { threshold: 0 }
   ).observe(hero);
 
-  initScrollFallback(hero, visibilityHooks);
-  initPhoneTilt(hero, () => visible, visibilityHooks, reducedMotion);
+  const stopScroll = initScrollFallback(hero, visibilityHooks);
+  const stopTilt = initPhoneTilt(hero, () => visible, visibilityHooks);
+
+  // Reduce Motion switched on mid-visit: everything goes still at once
+  reducedMotion.addEventListener?.('change', (e) => {
+    if (!e.matches) return;
+    visibilityHooks.length = 0;
+    stopScroll();
+    stopTilt();
+  });
 }
+
+const noop = () => {};
 
 function initScrollFallback(hero, visibilityHooks) {
   const supportsScrollDriven =
     typeof CSS !== 'undefined' &&
     CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
-  if (supportsScrollDriven) return;
+  if (supportsScrollDriven) return noop;
 
   const layers = [...hero.querySelectorAll('[data-parallax-layer]')];
-  if (!layers.length) return;
+  if (!layers.length) return noop;
 
   let ticking = false;
   const update = () => {
@@ -75,17 +85,22 @@ function initScrollFallback(hero, visibilityHooks) {
       window.removeEventListener('scroll', onScroll);
     }
   });
+
+  return () => {
+    window.removeEventListener('scroll', onScroll);
+    for (const layer of layers) layer.style.transform = '';
+  };
 }
 
-function initPhoneTilt(hero, isVisible, visibilityHooks, reducedMotion) {
+function initPhoneTilt(hero, isVisible, visibilityHooks) {
   const isPhone = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-  if (!isPhone || typeof DeviceOrientationEvent === 'undefined') return;
+  if (!isPhone || typeof DeviceOrientationEvent === 'undefined') return noop;
   // We only listen, never call DeviceOrientationEvent.requestPermission():
   // where motion data needs a prompt (iOS) no events arrive and it stays still
 
   const word = hero.querySelector('.poster-word-svg');
   const planes = [...hero.querySelectorAll('.poster-plane-img')];
-  if (!word || !planes.length) return;
+  if (!word || !planes.length) return noop;
 
   let base = null; // resting angle {b, g}
   let target = { x: 0, y: 0 };
@@ -97,7 +112,8 @@ function initPhoneTilt(hero, isVisible, visibilityHooks, reducedMotion) {
   const onOrientation = (e) => {
     if (e.beta == null || e.gamma == null) return;
     if (!base) base = { b: e.beta, g: e.gamma };
-    // Drift the resting angle toward the current one (~4 s to settle), so a
+    // Drift the resting angle toward the current one (a second or two at
+    // ~60 events a second), so a
     // new way of holding the phone becomes the new "still"
     base.b += (e.beta - base.b) * 0.012;
     base.g += (e.gamma - base.g) * 0.012;
@@ -135,11 +151,9 @@ function initPhoneTilt(hero, isVisible, visibilityHooks, reducedMotion) {
 
   visibilityHooks.push((visible) => (visible ? start() : stop()));
 
-  reducedMotion.addEventListener?.('change', (e) => {
-    if (!e.matches) return;
+  return () => {
     stop();
-    visibilityHooks.length = 0;
     current = { x: 0, y: 0 };
     apply();
-  });
+  };
 }

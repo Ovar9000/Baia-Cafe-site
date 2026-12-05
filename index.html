@@ -53,7 +53,8 @@
   <link rel="preload" href="/fonts/DynaPuff-Bold-latin.woff2" as="font" type="font/woff2" crossorigin />
 
   <!-- Critical Above-The-Fold CSS -->
-  <!-- Picks the beach photo for the time of day and preloads it (public/hero-daypart.js) -->
+  <!-- Sets data-daypart for the time of day (public/hero-daypart.js). The poster hero
+       loads its own picture, so the beach photo preload is skipped on this page -->
   <script src="/hero-daypart.js"></script>
   <!-- Chromium can bend the page behind the glass header (liquid-glass.css);
        Safari and Firefox can't use SVG filters in backdrop-filter -->
